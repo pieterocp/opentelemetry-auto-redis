@@ -41,7 +41,6 @@ class CredisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder(
                     $instrumentation,
                     'Credis_Client::__construct',
@@ -109,7 +108,6 @@ class CredisInstrumentation
                 ?int $lineno,
             ) use ($attributeTracker, $instrumentation) {
                 $name = strtolower($params[0]);
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder(
                     $instrumentation,
                     "Credis_Client::$name",

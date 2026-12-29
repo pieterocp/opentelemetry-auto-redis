@@ -23,7 +23,7 @@ use WeakMap;
 class RedisAttributeTracker
 {
     /**
-     * @var WeakMap<Redis|Client|Credis_Client, iterable<non-empty-string, bool|int|float|string|array|null>>
+     * @var WeakMap<Redis|Client|Credis_Client, array<non-empty-string, bool|int|float|string|array|null>>
      */
     private WeakMap $redisToAttributesMap;
 
@@ -36,9 +36,9 @@ class RedisAttributeTracker
     /**
      * @param Redis|Client|Credis_Client $redis
      *
-     * @return iterable<non-empty-string, bool|int|float|string|array|null>
+     * @return array<non-empty-string, bool|int|float|string|array|null>
      */
-    public function trackRedisAttributes(Redis|Client|Credis_Client $redis): iterable
+    public function trackRedisAttributes(Redis|Client|Credis_Client $redis): array
     {
         /** @var array<non-empty-string, bool|int|float|string|array|null> $attributes */
         $attributes = $this->redisToAttributesMap[$redis]
@@ -62,7 +62,9 @@ class RedisAttributeTracker
                 if ($dbNum = $redis->getDbNum()) {
                     $attributes[TraceAttributes::DB_REDIS_DATABASE_INDEX] = $dbNum;
                 }
-                if (($auth = $redis->getAuth()) && is_array($auth) && count($auth) > 1) { // @phpstan-ignore-line
+                /** @var mixed $auth */
+                $auth = $redis->getAuth();
+                if (is_array($auth) && count($auth) > 1) {
                     $attributes[TraceAttributes::DB_USER] = $auth[0];
                 }
             }
@@ -81,19 +83,16 @@ class RedisAttributeTracker
                     if (isset($parameters->scheme)) {
                         $attributes[TraceAttributes::NETWORK_TRANSPORT] = strtolower($parameters->scheme);
                     }
-                    if (isset($parameters->parameters->database)) {
-                        $attributes[TraceAttributes::DB_REDIS_DATABASE_INDEX] = $parameters->parameters->database;
-                    } elseif (is_array($parameters->parameters) &&
-                        array_key_exists('database', $parameters->parameters)) {
-                        $attributes[TraceAttributes::DB_REDIS_DATABASE_INDEX] = $parameters->parameters['database'];
+                    $nested = $parameters->parameters ?? [];
+                    $extra = (object) $nested;
+                    if (isset($extra->database)) {
+                        $attributes[TraceAttributes::DB_REDIS_DATABASE_INDEX] = $extra->database;
                     }
-                    if (isset($parameters->parameters->username)) {
-                        $attributes[TraceAttributes::DB_USER] = $parameters->parameters->username;
+                    // a nested object's username wins over the top-level one, a nested array's does not
+                    if (isset($extra->username) && (is_object($nested) || !isset($parameters->username))) {
+                        $attributes[TraceAttributes::DB_USER] = $extra->username;
                     } elseif (isset($parameters->username)) {
                         $attributes[TraceAttributes::DB_USER] = $parameters->username;
-                    } elseif (is_array($parameters->parameters) &&
-                        array_key_exists('username', $parameters->parameters)) {
-                        $attributes[TraceAttributes::DB_USER] = $parameters->parameters['username'];
                     }
                 }
             }
@@ -112,6 +111,7 @@ class RedisAttributeTracker
             $attributes[TraceAttributes::DB_SYSTEM] = 'other_sql';
         }
 
+        /** @var array<non-empty-string, bool|int|float|string|array|null> $attributes */
         return $this->redisToAttributesMap[$redis] = $attributes;
     }
 
@@ -141,6 +141,7 @@ class RedisAttributeTracker
         $this->redisToAttributesMap[$redis] = $attributes;
     }
 
+    /** @psalm-suppress PossiblyUnusedReturnValue */
     public function trackRedisAuth(Redis|Client|Credis_Client $redis, string $username): array
     {
         $attributes = $this->redisToAttributesMap[$redis] ?? null;
@@ -148,9 +149,11 @@ class RedisAttributeTracker
             return [];
         }
         $attributes[TraceAttributes::DB_USER] = $username;
+
         return $this->redisToAttributesMap[$redis] = $attributes;
     }
 
+    /** @psalm-suppress PossiblyUnusedReturnValue */
     public function trackRedisDbIdx(Redis|Client|Credis_Client $redis, int $dbIndex): array
     {
         $attributes = $this->redisToAttributesMap[$redis] ?? null;
@@ -158,6 +161,7 @@ class RedisAttributeTracker
             return [];
         }
         $attributes[TraceAttributes::DB_REDIS_DATABASE_INDEX] = $dbIndex;
+
         return $this->redisToAttributesMap[$redis] = $attributes;
     }
 

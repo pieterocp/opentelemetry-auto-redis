@@ -38,13 +38,11 @@ class RedisAttributeTrackerTest extends TestCase
         $objectMap->trackRedisAttributes($redis);
         $attributes = $objectMap->trackedAttributesForRedis($redis);
 
-        /** @psalm-suppress InvalidArgument */
         $this->assertContains(TraceAttributes::DB_SYSTEM, array_keys($attributes));
         $this->assertContains(TraceAttributes::DB_USER, array_keys($attributes));
         $this->assertContains(TraceAttributes::DB_REDIS_DATABASE_INDEX, array_keys($attributes));
         $this->assertContains(TraceAttributes::SERVER_ADDRESS, array_keys($attributes));
         $this->assertContains(TraceAttributes::SERVER_PORT, array_keys($attributes));
-        /** @psalm-suppress InvalidArrayAccess */
         $this->assertEquals('redis', $attributes[TraceAttributes::DB_SYSTEM]);
         $this->assertEquals('test', $attributes[TraceAttributes::DB_USER]);
         $this->assertEquals(7, $attributes[TraceAttributes::DB_REDIS_DATABASE_INDEX]);
@@ -80,13 +78,11 @@ class RedisAttributeTrackerTest extends TestCase
         $objectMap->trackRedisAttributes($redis);
         $attributes = $objectMap->trackedAttributesForRedis($redis);
 
-        /** @psalm-suppress InvalidArgument */
         $this->assertContains(TraceAttributes::DB_SYSTEM, array_keys($attributes));
         $this->assertContains(TraceAttributes::DB_USER, array_keys($attributes));
         $this->assertContains(TraceAttributes::DB_REDIS_DATABASE_INDEX, array_keys($attributes));
         $this->assertContains(TraceAttributes::SERVER_ADDRESS, array_keys($attributes));
         $this->assertContains(TraceAttributes::SERVER_PORT, array_keys($attributes));
-        /** @psalm-suppress InvalidArrayAccess */
         $this->assertEquals('redis', $attributes[TraceAttributes::DB_SYSTEM]);
         $this->assertEquals('test', $attributes[TraceAttributes::DB_USER]);
         $this->assertEquals(7, $attributes[TraceAttributes::DB_REDIS_DATABASE_INDEX]);

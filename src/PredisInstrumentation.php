@@ -41,7 +41,6 @@ class PredisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder(
                     $instrumentation,
                     'Predis::__construct',
@@ -96,7 +95,6 @@ class PredisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($attributeTracker, $instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder(
                     $instrumentation,
                     'Predis::executeCommand',
@@ -113,9 +111,7 @@ class PredisInstrumentation
                     foreach ($params[0]->getArguments() as $arg) {
                         if ($maskArgs) {
                             if (is_array($arg)) {
-                                foreach ($arg as $subArg) {
-                                    $statement .= ' ?';
-                                }
+                                $statement .= str_repeat(' ?', count($arg));
 
                                 continue;
                             }

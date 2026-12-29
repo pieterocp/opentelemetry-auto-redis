@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <psalm
     errorLevel="3"
+    ensureOverrideAttribute="false"
     cacheDirectory="var/cache/psalm"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns="https://getpsalm.org/schema/config"
@@ -8,11 +9,24 @@
     <projectFiles>
         <directory name="src"/>
         <directory name="tests"/>
+        <file name="_register.php"/>
     </projectFiles>
     <plugins>
         <pluginClass class="Psalm\PhpUnitPlugin\Plugin"/>
     </plugins>
     <issueHandlers>
         <DuplicateClass errorLevel="suppress"/>
+        <!-- hook() returns a bool we have no use for -->
+        <UnusedFunctionCall>
+            <errorLevel type="suppress">
+                <directory name="src"/>
+            </errorLevel>
+        </UnusedFunctionCall>
+        <!-- hook callbacks receive positional arguments, so unused ones have to be declared -->
+        <UnusedClosureParam>
+            <errorLevel type="suppress">
+                <directory name="src"/>
+            </errorLevel>
+        </UnusedClosureParam>
     </issueHandlers>
 </psalm>

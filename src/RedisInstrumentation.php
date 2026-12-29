@@ -16,10 +16,10 @@ use OpenTelemetry\API\Trace\SpanBuilderInterface;
 use OpenTelemetry\API\Trace\SpanKind;
 use OpenTelemetry\API\Trace\StatusCode;
 use OpenTelemetry\Context\Context;
-use OpenTelemetry\SemConv\TraceAttributes;
-use Throwable;
-
 use function OpenTelemetry\Instrumentation\hook;
+use OpenTelemetry\SemConv\TraceAttributes;
+
+use Throwable;
 
 /**
  * @SuppressWarnings(PHPMD.StaticAccess)
@@ -48,7 +48,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder(
                     $instrumentation,
                     'Redis::__construct',
@@ -104,7 +103,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder($instrumentation, 'Redis::connect', $function, $class, $filename, $lineno)
                     ->setSpanKind(SpanKind::KIND_CLIENT);
                 if ($class === \Redis::class) {
@@ -154,7 +152,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder($instrumentation, 'Redis::pconnect', $function, $class, $filename, $lineno)
                     ->setSpanKind(SpanKind::KIND_CLIENT);
                 if ($class === \Redis::class) {
@@ -204,7 +201,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($attributeTracker, $instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder($instrumentation, 'Redis::select', $function, $class, $filename, $lineno)
                     ->setSpanKind(SpanKind::KIND_CLIENT);
                 $parent = Context::getCurrent();
@@ -240,7 +236,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($attributeTracker, $instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder($instrumentation, 'Redis::reset', $function, $class, $filename, $lineno)
                     ->setSpanKind(SpanKind::KIND_CLIENT);
                 $parent = Context::getCurrent();
@@ -281,7 +276,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($attributeTracker, $instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder($instrumentation, 'Redis::get', $function, $class, $filename, $lineno)
                     ->setSpanKind(SpanKind::KIND_CLIENT);
                 if ($class === \Redis::class) {
@@ -317,7 +311,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($attributeTracker, $instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder($instrumentation, 'Redis::set', $function, $class, $filename, $lineno)
                     ->setSpanKind(SpanKind::KIND_CLIENT);
                 if ($class === \Redis::class) {
@@ -358,7 +351,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($attributeTracker, $instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder($instrumentation, 'Redis::setEx', $function, $class, $filename, $lineno)
                     ->setSpanKind(SpanKind::KIND_CLIENT);
                 if ($class === \Redis::class) {
@@ -389,7 +381,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($attributeTracker, $instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder($instrumentation, 'Redis::scan', $function, $class, $filename, $lineno)
                     ->setSpanKind(SpanKind::KIND_CLIENT);
                 if ($class === \Redis::class) {
@@ -447,7 +438,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($attributeTracker, $instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder($instrumentation, 'Redis::sAdd', $function, $class, $filename, $lineno)
                     ->setSpanKind(SpanKind::KIND_CLIENT);
                 if ($class === \Redis::class) {
@@ -488,7 +478,6 @@ class RedisInstrumentation
                 ?string $filename,
                 ?int $lineno,
             ) use ($attributeTracker, $instrumentation) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $builder = self::makeBuilder($instrumentation, 'Redis::sRem', $function, $class, $filename, $lineno)
                     ->setSpanKind(SpanKind::KIND_CLIENT);
                 if ($class === \Redis::class) {
@@ -565,7 +554,7 @@ class RedisInstrumentation
         string $command,
         CachedInstrumentation $instrumentation,
         RedisAttributeTracker $attributeTracker,
-    ): callable {
+    ): \Closure {
         return static function (
             \Redis $redis,
             array $params,
@@ -574,7 +563,6 @@ class RedisInstrumentation
             ?string $filename,
             ?int $lineno,
         ) use ($attributeTracker, $instrumentation, $command) {
-            /** @psalm-suppress ArgumentTypeCoercion */
             $builder = self::makeBuilder($instrumentation, "Redis::$command", $function, $class, $filename, $lineno)
                 ->setSpanKind(SpanKind::KIND_CLIENT);
             $parent = Context::getCurrent();
@@ -589,7 +577,7 @@ class RedisInstrumentation
         string $command,
         CachedInstrumentation $instrumentation,
         RedisAttributeTracker $attributeTracker,
-    ): callable {
+    ): \Closure {
         return static function (
             \Redis $redis,
             array $params,
@@ -598,7 +586,6 @@ class RedisInstrumentation
             ?string $filename,
             ?int $lineno,
         ) use ($attributeTracker, $instrumentation, $command) {
-            /** @psalm-suppress ArgumentTypeCoercion */
             $builder = self::makeBuilder($instrumentation, "Redis::$command", $function, $class, $filename, $lineno)
                 ->setSpanKind(SpanKind::KIND_CLIENT);
             if ($class === \Redis::class) {
