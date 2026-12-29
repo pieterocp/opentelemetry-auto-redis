@@ -41,6 +41,10 @@ class RedisInstrumentationTest extends TestCase
 
     public function setUp(): void
     {
+        if (PHP_VERSION_ID < 80200) {
+            $this->markTestSkipped('ext-opentelemetry can only hook ext-redis methods from PHP 8.2');
+        }
+
         $this->storage = new ArrayObject();
         $this->tracerProvider = new TracerProvider(
             new SimpleSpanProcessor(
