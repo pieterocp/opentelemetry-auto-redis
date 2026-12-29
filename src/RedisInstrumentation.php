@@ -84,6 +84,9 @@ class RedisInstrumentation
                 }
                 $span = Span::fromContext($scope->context());
 
+                if (isset($params[0]) && is_array($params[0])) {
+                    $attributeTracker->trackRedisOptions($redis, $params[0]);
+                }
                 $attributes = $attributeTracker->trackRedisAttributes($redis);
                 $span->setAttributes($attributes);
 

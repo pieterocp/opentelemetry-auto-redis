@@ -46,6 +46,10 @@ class RedisAttributeTracker
 
         try {
             if ($redis instanceof Redis) {
+                // getHost() and friends open a connection on an unconnected client, so don't call them
+                if (!$redis->isConnected()) {
+                    return $this->redisToAttributesMap[$redis] = $attributes;
+                }
                 if (!$host = $redis->getHost()) {
                     return $attributes;
                 }
@@ -109,6 +113,32 @@ class RedisAttributeTracker
         }
 
         return $this->redisToAttributesMap[$redis] = $attributes;
+    }
+
+    /**
+     * Records what the constructor options say about a client, which may not connect until its first command.
+     */
+    public function trackRedisOptions(Redis $redis, array $options): void
+    {
+        if (!isset($options['host'])) {
+            return;
+        }
+        $host = (string) $options['host'];
+        /** @var array<non-empty-string, bool|int|float|string|array|null> $attributes */
+        $attributes = [
+            TraceAttributes::DB_SYSTEM => TraceAttributeValues::DB_SYSTEM_REDIS,
+            TraceAttributes::SERVER_ADDRESS => $host,
+        ];
+        if (str_contains($host, '/') || str_starts_with($host, 'unix:')) {
+            $attributes[TraceAttributes::NETWORK_TRANSPORT] = 'unix';
+        } else {
+            $attributes[TraceAttributes::SERVER_PORT] = (int) ($options['port'] ?? 6379);
+        }
+        $auth = $options['auth'] ?? null;
+        if (is_array($auth) && count($auth) > 1) {
+            $attributes[TraceAttributes::DB_USER] = (string) $auth[0];
+        }
+        $this->redisToAttributesMap[$redis] = $attributes;
     }
 
     public function trackRedisAuth(Redis|Client|Credis_Client $redis, string $username): array

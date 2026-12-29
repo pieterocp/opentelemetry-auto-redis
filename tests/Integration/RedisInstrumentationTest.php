@@ -34,6 +34,11 @@ class RedisInstrumentationTest extends TestCase
         return $redis;
     }
 
+    private function createLazyClient(): \Redis
+    {
+        return new \Redis(['host' => 'redis', 'auth' => ['test', 'passwd']]);
+    }
+
     public function setUp(): void
     {
         $this->storage = new ArrayObject();
@@ -98,6 +103,29 @@ class RedisInstrumentationTest extends TestCase
         $this->assertSame('Redis::select', $span->getName());
         $this->assertEquals('redis', $span->getAttributes()->get(TraceAttributes::DB_SYSTEM));
         $this->assertEquals(7, $span->getAttributes()->get(TraceAttributes::DB_REDIS_DATABASE_INDEX));
+    }
+
+    public function test_redis_construct_does_not_connect(): void
+    {
+        $bare = new \Redis();
+        $this->assertFalse($bare->isConnected());
+        $this->assertFalse($this->storage->offsetGet(0)->getAttributes()->has(TraceAttributes::SERVER_ADDRESS));
+
+        $configured = self::createLazyClient();
+        $this->assertFalse($configured->isConnected());
+    }
+
+    public function test_constructor_options_are_kept_on_later_spans(): void
+    {
+        $redis = self::createLazyClient();
+        $redis->get('test-lazy');
+
+        /** @var ImmutableSpan $span */
+        $span = $this->storage->offsetGet(1);
+        $this->assertSame('Redis::get', $span->getName());
+        $this->assertSame('redis', $span->getAttributes()->get(TraceAttributes::SERVER_ADDRESS));
+        $this->assertSame(6379, $span->getAttributes()->get(TraceAttributes::SERVER_PORT));
+        $this->assertSame('test', $span->getAttributes()->get(TraceAttributes::DB_USER));
     }
 
     public function test_instrumented_methods(): void

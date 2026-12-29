@@ -15,6 +15,9 @@ class RedisAttributeTrackerTest extends TestCase
     {
         $redis = $this->createMock(\Redis::class);
 
+        $redis->method('isConnected')
+            ->willReturn(true);
+
         $redis->expects(self::once())
             ->method('getHost')
             ->willReturn('redis');
